@@ -28,12 +28,13 @@ const AllRoadMapWithFilters = () => {
   const [activeTab, setActiveTab] = useState("layers");
   // 🚦 Road categories with CQL filter (existing road layers)
   const roadCategories = [
+    { id: 'ALL_ROADS', label: 'All Roads', cql: '' },  // No CQL filter
     { id: 'NH', label: 'NH', cql: "cat='NH'" },
     { id: 'SH', label: 'SH', cql: "cat='SH'" },
     { id: 'MD', label: 'MD', cql: "cat='MD'" },
     { id: 'VR', label: 'VR', cql: "cat='VR'" },
     { id: 'OD', label: 'OD', cql: "cat='OD'" },
-    { id: 'ALL_ROADS', label: 'All Roads', cql: '' },  // No CQL filter
+   
   ];
 
   // 🌍 Additional Layers (e.g., satellite, terrain, etc.)
@@ -45,8 +46,10 @@ const AllRoadMapWithFilters = () => {
 
   // WMS Layers (dynamically addable)
   const wmsLayers = [
-    { id: 'wmsLayer1', label: 'WMS Layer 1', url: 'http://192.168.100.60:8086/geoserver/pwd_master/wms?', layers: 'pwd_master:vw_rd_master_with_dist_details', cqlFilter: "" },
-    { id: 'wmsLayer2', label: 'WMS Layer 2', url: 'http://192.168.100.60:8086/geoserver/pwd_master/wms?', layers: 'layer2', cqlFilter: "" },
+    // { id: 'wmsLayer1', label: 'WMS Layer 1', url: 'http://192.168.100.60:8086/geoserver/pwd_master/wms?', layers: 'pwd_master:vw_rd_master_with_dist_details', cqlFilter: "" },
+    // { id: 'wmsLayer2', label: 'WMS Layer 2', url: 'http://192.168.100.60:8086/geoserver/pwd_master/wms?', layers: 'layer2', cqlFilter: "" },
+    { id: 'wmsLayer1', label: 'WMS Layer 1', url: 'http://14.139.43.117/geoserver/wms?', layers: 'pwd_master:vw_rd_master_with_dist_details', cqlFilter: "" },
+    { id: 'wmsLayer2', label: 'WMS Layer 2', url: 'http://14.139.43.117/geoserver/wms?', layers: 'layer2', cqlFilter: "" },
     // Add more WMS layers as needed
   ];
 
@@ -58,8 +61,8 @@ const AllRoadMapWithFilters = () => {
       target: mapRef.current,
       layers: [baseLayer],
       view: new View({
-        center: fromLonLat([82.7129, 26.0902]),
-        zoom: 8,
+        center: fromLonLat([80.95529, 27.19902]),
+        zoom: 7.3,
       }),
     });
 
@@ -133,7 +136,7 @@ const toggleLayer = (layerId, cqlFilter, layerUrl, wmsParams, shouldAdd, force =
         source: layerUrl
           ? new OSM({ url: layerUrl })
           : new TileWMS({
-              url: wmsParams?.url || 'http://192.168.100.60:8086/geoserver/pwd_master/wms?',
+              url: wmsParams?.url || 'http://14.139.43.117/geoserver/wms?',
               params: {
                 LAYERS: wmsParams?.layers || 'pwd_master:vw_rd_master_with_dist_details',
                 TILED: true,
@@ -257,7 +260,7 @@ const handleDropdownFilterChange = (filterObj) => {
         }}
       >
          {/* Tabs */}
-      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "16px", background: "White" }}>
+      {/* <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "16px", background: "White" }}>
         <button
           onClick={() => handleTabClick("layers")}
           style={{ padding: "8px", width: "33%", background: activeTab === "layers" ? "#ccc" : "transparent" }}
@@ -276,13 +279,13 @@ const handleDropdownFilterChange = (filterObj) => {
         >
           Summary
         </button>
-      </div>
+      </div> */}
 
       {/* Tab Content */}
       {activeTab === "layers" && (
         <div className='bg-white p-2'>
                 {/* Additional Layers */}
-        <h3> Base Maps 🌍</h3>
+        {/* <h3> Base Maps 🌍</h3>
         {additionalLayers.map(({ id, label, layerUrl }) => (
           <label key={id} style={{ display: 'block', marginBottom: '2px' }}>
             <input
@@ -295,7 +298,7 @@ const handleDropdownFilterChange = (filterObj) => {
             />
             {label}
           </label>
-        ))}
+        ))} */}
 
         <h3> Road Categories 🗂️</h3>
         {roadCategories.map(({ id, label, cql }) => (
@@ -311,11 +314,12 @@ const handleDropdownFilterChange = (filterObj) => {
             {label}
           </label>
         ))}
+        <DynamicDropdowns  onFilterChange={handleDropdownFilterChange}/>
 
   
 
         {/* WMS Layers */}
-        <h3> WMS Layers 🌐</h3>
+        {/* <h3> WMS Layers 🌐</h3>
         {wmsLayers.map(({ id, label, url, layers, cqlFilter }) => (
           <label key={id} style={{ display: 'block', marginBottom: '12px' }}>
             <input
@@ -328,7 +332,7 @@ const handleDropdownFilterChange = (filterObj) => {
             />
             {label}
           </label>
-        ))}    
+        ))}     */}
 
        </div>
 
@@ -336,14 +340,23 @@ const handleDropdownFilterChange = (filterObj) => {
 
 
 
-      {activeTab === "dropdowns" && (
+      {/* {activeTab === "dropdowns" && (
           <DynamicDropdowns  onFilterChange={handleDropdownFilterChange}/>
-      )}
+      )} */}
 
-      {activeTab === "summary" && (
-        <div className='bg-white p-5'>
+     
+
+
+      </div>
+
+
+
+      {/* 🗺️ Map Panel */}
+      <div style={{ flexGrow: 1, position: 'relative' }}>
+         {/*road summary ----------------------------------------------------------------------- */}
+        <div className='bg-white p-3' style={{  position: 'absolute', zIndex: 1000, top: 10, right: 10, boxShadow: '0 1px 4px rgba(0,0,0,0.3)', borderRadius: '5px', border: '1px solid #ccc', userSelect: 'text' }}>
           <h3 className='font-extrabold mb-2'>Number of Roads in UP</h3>
-          <table class="border-collapse border border-gray-400 p-5 w-full">
+          <table class="border-collapse border border-gray-400 p-2 w-30">
             <thead>
               <tr>
                 <th class="border border-gray-300 px-3 py-1 text-left">Category</th>
@@ -374,16 +387,8 @@ const handleDropdownFilterChange = (filterObj) => {
             </tbody>
           </table>
         </div>
-      )}
+     {/*end of road summary ----------------------------------------------------------------------- */}
 
-
-
-      </div>
-
-
-
-      {/* 🗺️ Map Panel */}
-      <div style={{ flexGrow: 1, position: 'relative' }}>
         <div ref={mapRef} style={{ width: '100%', height: '850px' }} />
 
         {/* 📌 Popup Box */}
@@ -408,6 +413,7 @@ const handleDropdownFilterChange = (filterObj) => {
       </div>
     </div>
     <Footer></Footer>
+
     </>
   );
 };

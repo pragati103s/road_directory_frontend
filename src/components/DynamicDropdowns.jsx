@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from "react";
+import { Listbox } from "@headlessui/react";
 import axios from "axios";
 
 
 const DynamicDropdowns = ({onFilterChange}) => {
-  const [selectedOption, setSelectedOption] = useState("road"); // default to "road wise"
+  const [selectedOption, setSelectedOption] = useState("zone"); // default to "road wise"
   const [loading, setLoading] = useState(false);
   const [roadCategories, setRoadCategories] = useState([]);
  
@@ -13,11 +14,13 @@ const DynamicDropdowns = ({onFilterChange}) => {
   const [circles, setCircles] = useState([]);
   const [districts, setDistricts] = useState([]);
   const [divisions, setDivisions] = useState([]);
+  const [road, setRoad] = useState([]);
 
   const [selectedZone, setSelectedZone] = useState("");
   const [selectedCircle, setSelectedCircle] = useState("");
   const [selectedDistrict, setSelectedDistrict] = useState("");
   const [selectedDivision, setSelectedDivision] = useState("");
+  const [selectedRoad, setSelectedRoad] = useState("");
   const [error, setError] = useState("");  // New state for error messages
 
   // Fetch data when selected option changes
@@ -45,7 +48,7 @@ const DynamicDropdowns = ({onFilterChange}) => {
 /// fetch values from api ---------------------------------------- zone---------------------------------------------------
   useEffect(() => {
     // Fetch all zones on mount
-    axios.get("http://localhost:3000/api/zones").then((res) => 
+    axios.get("http://14.139.43.117/pwd_backend/api/zones").then((res) => 
       { 
         // console.log(res.data);
         setZones(res.data)
@@ -59,7 +62,7 @@ const DynamicDropdowns = ({onFilterChange}) => {
 
     if (selectedZone) {
       axios
-        .post("http://localhost:3000/api/circle/circle", {
+        .post("http://14.139.43.117/pwd_backend/api/circle/circle", {
           zone_code: selectedZone, // Pass the selected zone here
         })
         .then((res) => {
@@ -84,7 +87,7 @@ const DynamicDropdowns = ({onFilterChange}) => {
         });
     } else {
       axios
-        .post("http://localhost:3000/api/circle/circle") // Fetch all circles if no zone is selected
+        .post("http://14.139.43.117/pwd_backend/api/circle/circle") // Fetch all circles if no zone is selected
         .then((res) => {
           if (res.data.length === 0) {
             setError("No circles found.");  // Set error if no data
@@ -107,7 +110,7 @@ const DynamicDropdowns = ({onFilterChange}) => {
     // console.log(selectedCircle);
     if (selectedCircle) {
       axios
-      .post("http://localhost:3000/api/districts", {
+      .post("http://14.139.43.117/pwd_backend/api/districts", {
         circle_code: selectedCircle
       }).then((res) => {
         if (res.data.length === 0) {
@@ -131,7 +134,7 @@ const DynamicDropdowns = ({onFilterChange}) => {
           }
         });
     } else {
-      axios.post(`http://localhost:3000/api/districts`).
+      axios.post(`http://14.139.43.117/pwd_backend/api/districts`).
       then((res) => {
         if (res.data.length === 0) {
             setError("No circles found.");  // Set error if no data
@@ -150,7 +153,7 @@ const DynamicDropdowns = ({onFilterChange}) => {
 
   useEffect(() => {
     if (selectedDistrict) {
-      axios.post("http://localhost:3000/api/division",{
+      axios.post("http://14.139.43.117/pwd_backend/api/division",{
         dist_code : selectedDistrict
       })
       .then((res) => {
@@ -174,7 +177,7 @@ const DynamicDropdowns = ({onFilterChange}) => {
           }
         });
     } else {
-      axios.post("http://localhost:3000/api/division")
+      axios.post("http://14.139.43.117/pwd_backend/api/division")
       .then((res) => {
           if (res.data.length === 0) {
             setError("No Division found.");  // Set error if no data
@@ -185,6 +188,48 @@ const DynamicDropdowns = ({onFilterChange}) => {
         .catch((err) => {
           console.error("API Error:", err);
           setError("Failed to fetch Division. Please try again.");  // Set error on failure
+        }); // all divisions
+    }
+  }, [selectedDistrict]);
+  useEffect(() => {
+    if (selectedDistrict) {
+      // axios.post("http://14.139.43.117/pwd_backend/api/division",{
+      axios.post("http://localhost:3000/api/road",{
+        dist_code : selectedDistrict
+      })
+      .then((res) => {
+          if (res.data.length === 0) {
+            setError("No Road found for the selected zone.");  // Set error if no data
+          } else {
+            setRoad(res.data);  // Set circles if data is found
+          }
+        })
+        .catch((err) => {
+          console.error("API Error:", err);
+
+          // Check if the error is due to a response with a message
+          if (err.response && err.response.data && err.response.data.error) {
+            // Display error from the API response data
+            setError(err.response.data.error);  // Set dynamic error message
+            // setCircles("");
+          } else {
+            // General error if something else fails
+            setError("Failed to fetch Road. Please try again.");
+          }
+        });
+    } else {
+      // axios.post("http://14.139.43.117/pwd_backend/api/division")
+      axios.post("http://localhost:3000/api/road")
+      .then((res) => {
+          if (res.data.length === 0) {
+            setError("No Road found.");  // Set error if no data
+          } else {
+            setRoad(res.data);  // Set circles if data is found
+          }
+        })
+        .catch((err) => {
+          console.error("API Error:", err);
+          setError("Failed to fetch Road. Please try again.");  // Set error on failure
         }); // all divisions
     }
   }, [selectedDistrict]);
@@ -207,7 +252,7 @@ const DynamicDropdowns = ({onFilterChange}) => {
   return (
     <div className="container mx-auto p-4 bg-gray-100 rounded-lg shadow-lg h-130">
       {/* Radio Buttons */}
-      <div className="flex justify-around space-x-6 mb-6">
+      {/* <div className="flex justify-around space-x-6 mb-6">
         <label className="flex items-center space-x-2 text-lg">
           <input
             type="radio"
@@ -232,7 +277,7 @@ const DynamicDropdowns = ({onFilterChange}) => {
           />
           <span>Zone Wise</span>
         </label>
-      </div>
+      </div> */}
 
       {/* Dropdowns container */}
       <div
@@ -345,11 +390,66 @@ const DynamicDropdowns = ({onFilterChange}) => {
           </option>
         ))}
       </select>
+      {/* <label className="block text-lg font-medium">Select Road</label>
+      <select  className="mt-2   p-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        style={{
+          minWidth: "30px",          // 👈 ensures minimum width
+          maxWidth: "90px",         // 👈 prevents overflow
+          overflow: "hidden",
+          textOverflow: "ellipsis",
+          whiteSpace: "nowrap"
+        }}
+      value={selectedRoad} onChange={(e) =>{
+         setSelectedRoad(e.target.value)
+         if (onFilterChange) {
+              onFilterChange({ field: "div_code", value: e.target.value });
+            }
+       }}
+      >
+        <option value="">Select Road</option>
+        {road.map((road) => (
+          <option   className="truncate"     title={road.road_name} 
+           key={road.road_id} value={road.road_code}>
+            {road.road_name}
+          </option>
+        ))}
+      </select> */}
+
+       <label className="block text-lg font-medium">Select Road</label>
+      <Listbox
+        value={selectedRoad}
+        onChange={(value) => {
+          setSelectedRoad(value);
+          if (onFilterChange) {
+            onFilterChange({ field: "div_code", value: value.road_code });
+          }
+        }}
+      >
+        <Listbox.Button className="w-full truncate border rounded-md p-2">
+          {selectedRoad ? selectedRoad.road_name : "Select Road"}
+        </Listbox.Button>
+        <Listbox.Options className="mt-1 max-h-60 w-full overflow-auto border rounded-md bg-white shadow-lg">
+          {road.map((r) => (
+            <Listbox.Option
+              key={r.road_id}
+              value={r}
+              className="cursor-pointer p-2 truncate hover:bg-gray-100"
+              title={r.road_name}
+            >
+              {r.road_name}
+            </Listbox.Option>
+          ))}
+        </Listbox.Options>
+      </Listbox>
+
+ 
 
   
 
        {error && <div className="error-message" style={{ color: "red" }}>{error}</div>}  {/* Display dynamic error */}
       </div>
+
+   
 
     </div>
   );
